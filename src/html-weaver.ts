@@ -34,8 +34,8 @@ import ts from 'typescript'
 import * as fm from './templates/front-matter'
 import * as toc from './templates/toc'
 import * as tmp from './templates/template'
-import MarkdownIt from 'markdown-it'
-import mditKatex from '@vscode/markdown-it-katex'
+import MarkdownIt, { MarkdownIt as MarkdownItInstance } from 'markdown-it'
+import { katex } from '@mdit/plugin-katex'
 import { minimatch } from 'minimatch'
 import mditNamedHeadings from './plugins/markdown-it-named-headings'
 import mditFrontMatter from "./plugins/markdown-it-front-matter"
@@ -67,7 +67,7 @@ export class HtmlWeaver extends wv.Weaver {
     /**
      * Reference to the markdown parser.
      */
-    private mdit!: MarkdownIt
+    private mdit!: MarkdownItInstance
     /**
      * We also keep the active front matter up-to-date. If a source file 
      * contains overrides to the global settings, they will only appear here.
@@ -116,7 +116,7 @@ export class HtmlWeaver extends wv.Weaver {
      */
     override generateDocumentation(prg: ts.Program) {
         this.mdit = new MarkdownIt({ html: true })
-        this.mdit.use(mditKatex)
+        this.mdit.use(katex)
         this.mdit.use(mditNamedHeadings)
         let opts = cfg.getOptions()
         /** 

@@ -1,7 +1,7 @@
 /**
  * AI generated rplacement for markdown-it-named-headings packages.
  */
-import MarkdownIt from 'markdown-it';
+import { MarkdownIt } from 'markdown-it';
 
 export default function namedHeadings(md: MarkdownIt): void {
     const originalHeadingOpen = md.renderer.rules.heading_open

@@ -1,7 +1,7 @@
 /**
  * AI generated plugin to replace markdown-it-front-matter.
  */
-import type MarkdownIt from 'markdown-it'
+import type { MarkdownIt } from 'markdown-it'
 
 export type FrontMatterCallback = (frontMatter: string) => void
 
