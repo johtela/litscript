@@ -455,7 +455,7 @@ export class HtmlWeaver extends wv.Weaver {
      * 
      * This script attached to the end of HTML pages handles live reloading.
      */
-    private liveReload = `
+    private liveReload = /*html*/`
     <script>
       function reloadLink(root, path) {
         for (const link of root.querySelectorAll("link")) {

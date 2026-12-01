@@ -40,5 +40,8 @@
     "markdown-it": "^15.0.3",
     "minimatch": "^11.0.10",
     "typescript": "^6.0.3"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
