@@ -18,6 +18,7 @@ import * as bl from './block-list'
 import * as reg from './region'
 import * as log from './logging'
 import * as dg from './dependency-graph'
+import * as fm from './templates/front-matter'
 //#endregion
 /**
  * ## Weaver Base Class
@@ -124,7 +125,8 @@ export abstract class Weaver {
      * to a file.
      */
     protected abstract outputBlocks(blocks: bl.BlockList,
-        outputFile: tr.OutputFile): void
+        outputFile: tr.OutputFile, rawText: boolean, 
+        frontMatter: fm.FrontMatter | null): void
     /**
      * ### Helper Methods
      * 
@@ -186,7 +188,8 @@ export abstract class Weaver {
             this.outputMap)
         let blocks = translator.getBlocksForFile(outFile)
         if (blocks)
-            this.outputBlocks(blocks, outFile)
+            this.outputBlocks(blocks, outFile, translator.rawText(), 
+                translator.frontMatter(outFile))
     }
     /**
      * ### Reprocessing Changed Files
@@ -274,7 +277,8 @@ export abstract class Weaver {
         let translator = tr.getTranslator(outFile)
         let blocks = translator.getBlocksForFile(outFile)
         if (blocks)
-            this.outputBlocks(blocks, outFile)
+            this.outputBlocks(blocks, outFile, translator.rawText(), 
+                translator.frontMatter(outFile))
     }
     /**
      * ### Change Events

@@ -138,7 +138,7 @@ export class TemplateContext {
  * and returns a [HTML template literal](./html.html). The HtmlTemplate object 
  * can be then efficiently outputted to a file.
  */
-export type Template = (ctx: TemplateContext) => HtmlTemplate
+export type Template = (ctx: TemplateContext) => HtmlTemplate | string
 /**
  * Page templates live under the `<baseDir>/site` directory. They are loaded
  * dynamically when a page is generated. To prevent unnecessary reloads, we 
@@ -187,7 +187,10 @@ export function generate(fm: fm.FrontMatter, toc: toc.Toc, contents: string,
         siteSrcDir, siteOutDir, outDir, styles, scripts)
     let template = loadTemplate(siteOutDir, fm.pageTemplate)
     let htmlTemp = template(ctx)
-    saveHtmlTemplate(htmlTemp, fullFilePath);
+    if (htmlTemp instanceof HtmlTemplate)
+        saveHtmlTemplate(htmlTemp, fullFilePath)
+    else
+        fs.writeFileSync(fullFilePath, htmlTemp)
     return [fm.pageTemplate, saveMain(siteOutDir, fm.pageTemplate, ctx)]
 }
 /**

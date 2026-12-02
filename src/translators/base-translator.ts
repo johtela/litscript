@@ -6,6 +6,7 @@ import * as path from 'path'
 import * as ts from 'typescript'
 import * as bl from '../block-list'
 import * as reg from '../region'
+import * as fm from '../templates/front-matter'
 //#endregion
 /**
  * This module contains few definitions for objects created elsewhere in the 
@@ -69,6 +70,29 @@ export abstract class Translator {
      */
     protected language(): string | undefined {
         return path.extname(this.outputFile.source.fileName).substring(1)
+    }
+    /**
+     * The documentation format is assumed to be markdown by default, and
+     * it is converted to HTML by html-weaver automatically before passing the
+     * contents to the template.
+     * 
+     * If you want to process the documentation fully in the template, you can
+     * register a new translator and override the `rawText` method below. By
+     * default it returns false, which means that the contents is expected to
+     * be markdown. Returning true skips the markdown conversion.
+     */
+    public rawText(): boolean {
+        return false
+    }
+    /**
+     * When the format is raw text, the front matter is also not available in 
+     * the normal place at the top of the markdown. Therefore the page template
+     * is not possible to change on a per-page basis. A translator subclass can
+     * override the `frontMatter` method when to provide an alternative way of
+     * specifying a front matter.
+     */
+    public frontMatter(outputFile: OutputFile): fm.FrontMatter | null {
+        return null
     }
     /**
      * ## Main Methods

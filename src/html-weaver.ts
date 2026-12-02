@@ -128,7 +128,6 @@ export class HtmlWeaver extends wv.Weaver {
         this.mdit.use(mditFrontMatter, (fmstr: string) => {
             try {
                 this.frontMatter = JSON.parse(fmstr)
-                cfg.mergeOptions(opts.frontMatter, this.frontMatter!)
             }
             catch (e) {
                 throw e instanceof SyntaxError ?
@@ -210,15 +209,23 @@ export class HtmlWeaver extends wv.Weaver {
      * defined below.
      */
     protected override outputBlocks(blocks: bl.BlockList, 
-        outputFile: tr.OutputFile) {
+        outputFile: tr.OutputFile, rawText: boolean, 
+        frontMatter: fm.FrontMatter | null) {
         /**
          * Clear source file level front matter and get the template reference.
          * This ensures that template and project level front matter is loaded.
          */
         let opts = cfg.getOptions()
-        this.frontMatter = null
-        let contents = this.renderHtml(outputFile, blocks)
-        let fm = this.frontMatter || opts.frontMatter
+        let contents = [...blocks].map(b => b.contents).join("")
+        if (!rawText) {
+            this.frontMatter = null
+            contents = this.mdToHtml(contents)
+            frontMatter = this.frontMatter || frontMatter 
+        }
+        if (frontMatter)
+            cfg.mergeOptions(opts.frontMatter, frontMatter)
+        else
+            frontMatter = opts.frontMatter
         /**
          * The translator fills in a list of render calls which is passed 
          * with the current `codeFile` to the `generateScripts` function. This 
@@ -226,15 +233,15 @@ export class HtmlWeaver extends wv.Weaver {
          * code. 
          */
         let [ scripts, styles ] = this.scriptsAndStyles(
-            outputFile.relTargetPath, fm, opts.serve)
+            outputFile.relTargetPath, frontMatter, opts.serve)
         /**
          * Front matter, TOC, page contents, file path, and scripts are then 
          * passed to the templating engine which constucts the outputted web 
          * page. 
          */
-        let [main, path] = tmp.generate(fm, this.toc, contents, styles, scripts,
-            outputFile.fullTargetPath, outputFile.relTargetPath, this.siteSrcDir, 
-            this.siteOutDir, this.outDir)
+        let [main, path] = tmp.generate(frontMatter, this.toc, contents, styles, 
+            scripts, outputFile.fullTargetPath, outputFile.relTargetPath, 
+            this.siteSrcDir, this.siteOutDir, this.outDir)
         this.entries[main] = path
         this.addTocEntry(outputFile.relTargetPath)
         this.addTemplateUsage(main, outputFile)
@@ -346,10 +353,10 @@ export class HtmlWeaver extends wv.Weaver {
      * We use a custom markdown-it renderer to convert fenced TypeScript code
      * blocks to HTML.   
      */
-    private renderHtml(outputFile: tr.OutputFile, blocks: bl.BlockList): 
-        string {
+    private mdToHtml(contents: string): string {
         /**
-         * We save the default fence renderer in order to restore it afterwards.
+         * We save the default fence renderer in order to restore it 
+         * afterwards.
          */
         let defaultFence = this.mdit.renderer.rules.fence
         /** 
@@ -364,8 +371,8 @@ export class HtmlWeaver extends wv.Weaver {
                 let infos = token.info.trim().toLowerCase().split(/\s+/)
                 if (infos.length > 0 && infos[0]) {
                     try {
-                        return this.syntaxHighlightFencedCode(outputFile,
-                            token.content, infos[0])
+                        return this.syntaxHighlightFencedCode(token.content, 
+                            infos[0])
                     }
                     catch (e) {
                         if (e instanceof Error)
@@ -377,8 +384,8 @@ export class HtmlWeaver extends wv.Weaver {
                     self.renderToken(tokens, index, options)
             }
         /**
-         * We will also customize table rendering so that wide tables will work
-         * in small screens (add scrolling).
+         * We will also customize table rendering so that wide tables will 
+         * work in small screens (add scrolling).
          */
         this.mdit.renderer.rules.table_open = 
             (tokens, index, options, env, self) => 
@@ -389,8 +396,7 @@ export class HtmlWeaver extends wv.Weaver {
          * Before rendering the markdown we must concatenate the blocks 
          * together.
          */
-        let markdown = [...blocks].map(b => b.contents).join("")
-        let contents = this.mdit.render(markdown)
+        contents = this.mdit.render(contents)
         /** 
          * Finally we restore the default renderer and return the result. 
          */
@@ -402,8 +408,7 @@ export class HtmlWeaver extends wv.Weaver {
      * defined in a fenced block to HTML. We map `jsonc` language to
      * `json` as highlight.js does not recognize it.
      */
-    private syntaxHighlightFencedCode(outputFile: tr.OutputFile, code: string,
-        language: string) {
+    private syntaxHighlightFencedCode(code: string, language: string) {
         let opts = cfg.getOptions()
         if (language == "jsonc")
             language = "json"

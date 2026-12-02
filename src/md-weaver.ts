@@ -6,10 +6,10 @@
  */
 //#region -c md-weaver imports
 import * as fs from 'fs'
-import * as ts from 'typescript'
 import * as bl from './block-list'
 import * as tr from './translators/translators'
 import * as wv from './weaver'
+import * as fm from './templates/front-matter'
 //#endregion
 export class MarkdownWeaver extends wv.Weaver {
     /**
@@ -22,7 +22,9 @@ export class MarkdownWeaver extends wv.Weaver {
      * Saving a block list is also easy. Blocks already contain markdown, so we 
      * just write them as-is to a text file.
      */
-    protected outputBlocks(blocks: bl.BlockList, outputFile: tr.OutputFile) {
+    protected override outputBlocks(blocks: bl.BlockList, 
+        outputFile: tr.OutputFile, rawText: boolean, 
+        frontMatter: fm.FrontMatter | null) {
         let fd = fs.openSync(outputFile.fullTargetPath, 'w');
         try {
             for (let block of blocks)
