@@ -189,7 +189,7 @@ export abstract class Weaver {
         let blocks = translator.getBlocksForFile(outFile)
         if (blocks)
             this.outputBlocks(blocks, outFile, translator.rawText(), 
-                translator.frontMatter(outFile))
+                translator.frontMatter())
     }
     /**
      * ### Reprocessing Changed Files
@@ -278,7 +278,7 @@ export abstract class Weaver {
         let blocks = translator.getBlocksForFile(outFile)
         if (blocks)
             this.outputBlocks(blocks, outFile, translator.rawText(), 
-                translator.frontMatter(outFile))
+                translator.frontMatter())
     }
     /**
      * ### Change Events

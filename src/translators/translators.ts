@@ -12,6 +12,7 @@
  */
 //#region -c translators imports and exports
 import * as ts from 'typescript'
+import * as path from 'path'
 import * as bt from './base-translator'
 import * as tt from './ts-translator'
 import * as mt from './md-translator'
@@ -75,4 +76,18 @@ export function getTranslator(outputFile: bt.OutputFile,
         return new tht.TsHtmlTranslator(checker, outputMap)
     else
         return new tt.TsTranslator()
+}
+/**
+ * ## Load Custom Translators
+ * 
+ * Load custom translators defined in the config. This function is called by
+ * the main program before any file is processed. The `path` points to the 
+ * folder where custom translators are located.
+ */
+export function loadCustomTranslators(translatorDir: string) {
+    let opts = cfg.getOptions()
+    opts.translators.forEach(name => {
+        let mod = path.resolve(translatorDir, name)
+        
+    })
 }

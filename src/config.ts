@@ -204,13 +204,26 @@ export interface Options {
      */
     deployMode: DeployMode
     /**
-    * ### Front Matter
+     * ### Front Matter
      * 
      * Front matter is a template-specific configuration object that is defined
      * in the template package. Front matter is settings for the default
      * template can be found [here][].
      */
     frontMatter: fm.FrontMatter
+    /**
+     * ### Custom Translators
+     * 
+     * New supported file formats can be added by implementing a new 
+     * [translator](translators/translator.html). The modules in this list are
+     * loaded when LiTScript starts before any of the files are loaded. There 
+     * should be a call to `registerTranslator` inside the module to add a
+     * translator for a new file format.
+     * 
+     * The modules are located under `<baseDir>/site/translators`. The path
+     * should be omitted from the list. Only module name is needed.
+     */
+    translators: string[]
 }
 /**
  * ### Serve Options
@@ -263,7 +276,8 @@ export const defaults: Options = {
     },
     nodeModules: [],
     deployMode: 'dev',
-    frontMatter: fm.defaults
+    frontMatter: fm.defaults,
+    translators: []
 }
 /**
  * Other modules can access the effective settings using the function below.

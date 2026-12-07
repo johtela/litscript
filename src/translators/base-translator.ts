@@ -91,7 +91,7 @@ export abstract class Translator {
      * override the `frontMatter` method when to provide an alternative way of
      * specifying a front matter.
      */
-    public frontMatter(outputFile: OutputFile): fm.FrontMatter | null {
+    public frontMatter(): fm.FrontMatter | null {
         return null
     }
     /**
