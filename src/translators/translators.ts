@@ -47,14 +47,6 @@ const translators: TranslatorMap = {
     "\.((c|le|sc)ss|jsonc?)$": () => new jdt.JsDocTranslator()
 }
 /**
- * To register a new translator call the following function. It just adds the
- * constructor function to the dictionary.
- */
-export function registerTranslator(match: RegExp | string,
-    createTranslator: TranslatorConstuctor) {
-    translators[match.toString()] = createTranslator
-}
-/**
  * ## Getting a Translator
  * 
  * To get an instance of a registered translator for a given input file call 
@@ -86,8 +78,9 @@ export function getTranslator(outputFile: bt.OutputFile,
  */
 export function loadCustomTranslators(translatorDir: string) {
     let opts = cfg.getOptions()
-    opts.translators.forEach(name => {
-        let mod = path.resolve(translatorDir, name)
-        
+    opts.translators.forEach(({ regexp, module }) => {
+        let modPath = path.resolve(translatorDir, module)
+        let constr = require(modPath) as TranslatorConstuctor
+        translators[regexp] = constr
     })
 }

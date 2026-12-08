@@ -67,6 +67,21 @@ export interface NodeModule {
     external?: string[]
 }
 /**
+ * ## Custom Translator 
+ * 
+ * When registering custom translators, the following interface is used. The 
+ * `regexp` is the regular expression that recognizes the file format that
+ * the translator supports. If it matches the input file name and extension,
+ * the translator is used.
+ * 
+ * The `module` is the name of the module (without path) that contains the 
+ * translator. Its default export must be of type `TranslatorConstructor`.
+ */
+export interface CustomTranslator {
+    regexp: string
+    module: string
+}
+/**
  * ## Deploy Mode
  * 
  * Type of the deployment: development or production build.
@@ -216,14 +231,14 @@ export interface Options {
      * 
      * New supported file formats can be added by implementing a new 
      * [translator](translators/translator.html). The modules in this list are
-     * loaded when LiTScript starts before any of the files are loaded. There 
-     * should be a call to `registerTranslator` inside the module to add a
-     * translator for a new file format.
+     * loaded when LiTScript starts before any of the files are loaded. The
+     * default export of the module should be a function of type 
+     * `TranslatorConstructor`.
      * 
      * The modules are located under `<baseDir>/site/translators`. The path
      * should be omitted from the list. Only module name is needed.
      */
-    translators: string[]
+    translators: CustomTranslator[]
 }
 /**
  * ### Serve Options

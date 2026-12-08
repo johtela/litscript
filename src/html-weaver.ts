@@ -171,6 +171,7 @@ export class HtmlWeaver extends wv.Weaver {
             this.siteOutDir = path.resolve(__dirname, "../site")
         }
         this.outDir = opts.outDir
+        tr.loadCustomTranslators(path.resolve(this.siteOutDir, "translators"))
         tmp.initialize(this.siteOutDir)
         super.generateDocumentation(prg)
         if (opts.updateToc) {
