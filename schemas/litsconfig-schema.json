@@ -140,6 +140,24 @@
             "$ref": "frontmatter-schema.json",
             "description": "Front matter is a template-specific configuration object that is defined in the template package.",
             "additionalProperties": true
+        },
+        "translators": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "description": "Custom translators.",
+                "required": ["regexp", "module"],
+                "properties": {
+                    "regexp": {
+                        "type": "string",
+                        "description": "The regexp that matches filenames supported by the translator."
+                    },
+                    "module": {
+                        "type": "string",
+                        "description": "The name of the module that exports the translator (without path or extension). Should be located in '<baseDir>/site/translators'."
+                    }
+                }
+            }
         }
     },
     "additionalProperties": false
