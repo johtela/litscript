@@ -80,7 +80,7 @@ export function loadCustomTranslators(translatorDir: string) {
     let opts = cfg.getOptions()
     opts.translators.forEach(({ regexp, module }) => {
         let modPath = path.resolve(translatorDir, module)
-        let constr = require(modPath) as TranslatorConstuctor
+        let constr = require(modPath).default as TranslatorConstuctor
         translators[regexp] = constr
     })
 }
